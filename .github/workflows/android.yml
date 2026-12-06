@@ -29,6 +29,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Remove unavailable WebRTC dependency
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ["sender", "receiver"]:
+              p = Path("wifi-screen") / name / "build.gradle.kts"
+              lines = p.read_text().splitlines()
+              p.write_text("\n".join(
+                  line for line in lines if "org.webrtc:google-webrtc" not in line
+              ) + "\n")
+          PY
+
       - name: Build Android apps
         run: gradle -p wifi-screen assembleDebug
 
