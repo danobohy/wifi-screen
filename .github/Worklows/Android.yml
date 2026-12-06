@@ -1,0 +1,42 @@
+
+name: Build WiFi Screen
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'wifi-screen-source-v0.1.0.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -q wifi-screen-source-v0.1.0.zip -d .
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK files
+        run: gradle -p wifi-screen assembleDebug
+
+      - name: Upload APK files
+        uses: actions/upload-artifact@v4
+        with:
+          name: WiFi-Screen-APK
+          path: |
+            wifi-screen/sender/build/outputs/apk/debug/*.apk
+            wifi-screen/receiver/build/outputs/apk/debug/*.apk
